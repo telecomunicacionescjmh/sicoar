@@ -23,7 +23,7 @@ return new class extends Migration
             $table->bigInteger('area_id')->unsigned();
             $table->foreign('area_id')->references('id')->on('areas');
             $table->bigInteger('nivel_permisos_id')->unsigned();
-            $table->foreign('nivel_permisos_id')->references('id')->on('arnivel_permisoseas');
+            $table->foreign('nivel_permisos_id')->references('id')->on('nivel_permisos');
             $table->string('role', 20)->default('user');            
             $table->string('vstatus',20)->default("ACTIVO");
             $table->integer('borrado')->default(0);
