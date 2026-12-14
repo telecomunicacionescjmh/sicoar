@@ -72,6 +72,9 @@ Route::middleware('auth')->group(function () {
             Route::put('/expedientes/{expediente}', 'update')->name('expedientes.actualizar');
             Route::delete('/expedientes/{id}/eliminar', 'eliminar')->name('expedientes.eliminar');
         });
+
+        Route::view('/control-expedientes', 'admin.control-expedientes.index')
+            ->name('control-expedientes.index');
     // });
 
 });

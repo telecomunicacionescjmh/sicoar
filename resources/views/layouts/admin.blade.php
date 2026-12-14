@@ -61,6 +61,13 @@
                 </a>
             @endif
 
+            @if(auth()->check() && auth()->user()->isAdmin())
+                <a href="{{ route('control-expedientes.index') }}"
+                class="nav-link {{ request()->routeIs('control-expedientes.*') ? 'active' : '' }}">
+                    Control de expedientes
+                </a>
+            @endif
+
             @if(auth()->user()->isAdmin())
                 <div class="mt-3 mb-1 small text-secondary">
                     ADMINISTRACIÓN
