@@ -73,8 +73,9 @@ Route::middleware('auth')->group(function () {
             Route::delete('/expedientes/{id}/eliminar', 'eliminar')->name('expedientes.eliminar');
         });
 
-        Route::view('/control-expedientes', 'admin.control-expedientes.index')
-            ->name('control-expedientes.index');
+        Route::view('/control-expedientes', 'admin.control-expedientes.index')->name('control-expedientes.index');
+        Route::view('/control-expedientes/entrada', 'admin.control-expedientes.entrada')->name('control-expedientes.entrada');
+        Route::view('/control-expedientes/salida', 'admin.control-expedientes.salida')->name('control-expedientes.salida');
     // });
 
 });

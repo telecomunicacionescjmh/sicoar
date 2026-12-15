@@ -62,10 +62,27 @@
             @endif
 
             @if(auth()->check() && auth()->user()->isAdmin())
-                <a href="{{ route('control-expedientes.index') }}"
-                class="nav-link {{ request()->routeIs('control-expedientes.*') ? 'active' : '' }}">
-                    Control de expedientes
+                <a class="nav-link d-flex justify-content-between align-items-center {{ request()->routeIs('control-expedientes.*') ? 'active' : '' }}"
+                   data-bs-toggle="collapse"
+                   href="#submenuControlExpedientes"
+                   role="button"
+                   aria-expanded="{{ request()->routeIs('control-expedientes.*') ? 'true' : 'false' }}"
+                   aria-controls="submenuControlExpedientes">
+                    Control entrada y salida
+                    <span aria-hidden="true">▾</span>
                 </a>
+                <div class="collapse {{ request()->routeIs('control-expedientes.*') ? 'show' : '' }}" id="submenuControlExpedientes">
+                    <nav class="nav flex-column ms-3 mt-1">
+                        <a href="{{ route('control-expedientes.entrada') }}"
+                           class="nav-link {{ request()->routeIs('control-expedientes.entrada') ? 'active' : '' }}">
+                            Control Entrada
+                        </a>
+                        <a href="{{ route('control-expedientes.salida') }}"
+                           class="nav-link {{ request()->routeIs('control-expedientes.salida') ? 'active' : '' }}">
+                            Control Salida
+                        </a>
+                    </nav>
+                </div>
             @endif
 
             @if(auth()->user()->isAdmin())
