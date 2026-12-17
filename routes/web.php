@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\AreaController;
 use App\Http\Controllers\Admin\ExpedienteController;
+use App\Http\Controllers\Admin\PrestamoSalidaController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
@@ -73,9 +74,11 @@ Route::middleware('auth')->group(function () {
             Route::delete('/expedientes/{id}/eliminar', 'eliminar')->name('expedientes.eliminar');
         });
 
-        Route::view('/control-expedientes', 'admin.control-expedientes.index')->name('control-expedientes.index');
+        Route::view('/control-expedientes', 'admin.control-expedientes.index')->name('control-expedientes.index');     
         Route::view('/control-expedientes/entrada', 'admin.control-expedientes.entrada')->name('control-expedientes.entrada');
-        Route::view('/control-expedientes/salida', 'admin.control-expedientes.salida')->name('control-expedientes.salida');
+        Route::get('/control-expedientes/salida', [PrestamoSalidaController::class, 'index'])->name('control-expedientes.salida');
+        Route::get('/control-expedientes/areas/{area}/solicitantes', [PrestamoSalidaController::class, 'solicitantes'])->name('control-expedientes.salida.solicitantes');
+
     // });
 
 });

@@ -3,6 +3,11 @@
 @section('title', 'Control Salida')
 @section('heading', 'Control Salida')
 
+@php
+    $idpersonal = Auth::user()->id;
+    $personal = Auth::user();
+@endphp
+
 @section('content')
     <div class="container-fluid px-0">
         <section class="card border-secondary-subtle shadow-sm mx-auto" style="max-width: 900px;">
@@ -19,21 +24,28 @@
                             <input id="fechaSalidaPrestamo" type="date" class="form-control" value="{{ now()->format('Y-m-d') }}">
                         </div>
                         <div class="col-md-6">
-                            <label for="personalPrestamo" class="form-label">Personal:</label>
-                            <input id="personalPrestamo" type="text" class="form-control" value="{{ auth()->user()->name }}" readonly>
+                            <span class="d-block small text-secondary fw-semibold mb-1">Personal</span>
+                            <output id="personalPrestamo" data-id-personal="{{ $idpersonal }}" class="d-block border-bottom px-1 py-2 fw-medium text-body" style="min-height: 38px;">
+                                {{ $personal->nombre . ' ' . $personal->apaterno . ' ' . $personal->amaterno }}
+                            </output>
                         </div>
                     </div>
                     <div class="row g-3 align-items-center">
                         <div class="col-md-6">
                             <label for="areaPrestamo" class="form-label">Área:</label>
-                            <select id="areaPrestamo" class="form-select">
+                            <select id="areaPrestamo" name="id_area" class="form-select">
                                 <option value="">Seleccione un área</option>
+                                @forelse ($areas as $area)
+                                    <option value="{{ $area->id }}">{{ $area->nombre_area }}</option>
+                                @empty
+                                    <option value="" disabled>No hay áreas activas</option>
+                                @endforelse
                             </select>
                         </div>
                         <div class="col-md-6">
                             <label for="solicitantePrestamo" class="form-label">Solicitante:</label>
-                            <select id="solicitantePrestamo" class="form-select">
-                                <option value="">Seleccione un solicitante</option>
+                            <select id="solicitantePrestamo" name="id_pers_solic_exp" class="form-select" disabled>
+                                <option value="">Seleccione primero un área</option>
                             </select>
                         </div>
                     </div>
@@ -50,16 +62,16 @@
                             </div>
                         </div>
                         <div class="col-md-4">
-                            <label for="nombreExpediente" class="form-label">Nombre:</label>
-                            <input id="nombreExpediente" type="text" class="form-control">
+                            <span class="d-block small text-secondary fw-semibold mb-1">Nombre</span>
+                            <output id="nombreExpediente" class="d-block border-bottom px-1 py-2 text-body" style="min-height: 38px;">—</output>
                         </div>
                         <div class="col-md-4">
-                            <label for="apellidoPaterno" class="form-label">A. Paterno:</label>
-                            <input id="apellidoPaterno" type="text" class="form-control">
+                            <span class="d-block small text-secondary fw-semibold mb-1">A. Paterno</span>
+                            <output id="apellidoPaterno" class="d-block border-bottom px-1 py-2 text-body" style="min-height: 38px;">—</output>
                         </div>
                         <div class="col-md-4">
-                            <label for="apellidoMaterno" class="form-label">A. Materno:</label>
-                            <input id="apellidoMaterno" type="text" class="form-control">
+                            <span class="d-block small text-secondary fw-semibold mb-1">A. Materno</span>
+                            <output id="apellidoMaterno" class="d-block border-bottom px-1 py-2 text-body" style="min-height: 38px;">—</output>
                         </div>
                     </div>
                 </fieldset>
@@ -99,4 +111,52 @@
             </div>
         </section>
     </div>
+    <script>
+        const areaPrestamo = document.getElementById('areaPrestamo');
+        const solicitantePrestamo = document.getElementById('solicitantePrestamo');
+        const solicitantesUrl = @json(route('control-expedientes.salida.solicitantes', ['area' => '__area__']));
+
+        areaPrestamo.addEventListener('change', async () => {
+            const areaId = areaPrestamo.value;
+            solicitantePrestamo.replaceChildren();
+
+            if (!areaId) {
+                solicitantePrestamo.disabled = true;
+                solicitantePrestamo.add(new Option('Seleccione primero un área', ''));
+                return;
+            }
+
+            solicitantePrestamo.disabled = true;
+            solicitantePrestamo.add(new Option('Cargando solicitantes…', ''));
+
+            try {
+                const url = solicitantesUrl.replace('__area__', encodeURIComponent(areaId));
+                const response = await fetch(url, { headers: { Accept: 'application/json' } });
+
+                if (!response.ok) {
+                    throw new Error('No se pudieron cargar los solicitantes.');
+                }
+
+                const solicitantes = await response.json();
+                solicitantePrestamo.replaceChildren();
+                solicitantePrestamo.add(new Option('Seleccione un solicitante', ''));
+
+                solicitantes.forEach((persona) => {
+                    const nombreCompleto = [persona.nombre, persona.apaterno, persona.amaterno]
+                        .filter(Boolean)
+                        .join(' ');
+
+                    solicitantePrestamo.add(new Option(nombreCompleto || `Usuario ${persona.id}`, persona.id));
+                });
+
+                if (solicitantes.length === 0) {
+                    solicitantePrestamo.replaceChildren(new Option('No hay solicitantes activos en esta área', ''));
+                }
+
+                solicitantePrestamo.disabled = false;
+            } catch (error) {
+                solicitantePrestamo.replaceChildren(new Option('Error al cargar solicitantes', ''));
+            }
+        });
+    </script>
 @endsection
